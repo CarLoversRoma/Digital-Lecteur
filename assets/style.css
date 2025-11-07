@@ -1,0 +1,244 @@
+/* ===== Original styles (preserved) ===== */
+
+        body { overscroll-behavior: none; margin: 0; }
+        
+        /* PDF.js Text Layer */
+        .text-layer {
+            position: absolute;
+            left: 0; top: 0; right: 0; bottom: 0;
+            overflow: hidden;
+            opacity: 1;
+            line-height: 1.0;
+            z-index: 2;
+        }
+        .text-layer > span {
+            color: transparent;
+            position: absolute;
+            white-space: pre;
+            cursor: text;
+            transform-origin: 0% 0%;
+        }
+        
+        /* Evidenziazione risultati ricerca */
+        mark {
+            background-color: rgba(255, 255, 0, 0.4);
+            padding: 0;
+            color: rgba(0, 0, 0, 0.6);
+        }
+        mark.current-result {
+            background-color: rgba(255, 165, 0, 0.5);
+            border: 1px solid #ffa500;
+            border-radius: 2px;
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        /* Note di testo stile Word */
+        .text-annotation {
+            background-color: rgba(255, 240, 240, 0.95) !important;
+            color: #DC2626 !important;
+            border: 2px solid #DC2626 !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .note-connector {
+            position: absolute;
+            height: 2px;
+            background-color: #DC2626;
+            z-index: 3;
+        }
+
+        /* Testo semplice inline */
+        .textbox-annotation {
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            color: #000000 !important;
+            border: 1px dashed #999 !important;
+            font-size: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 4px 8px;
+            min-width: 100px;
+        }
+
+        .textbox-annotation:focus {
+            border: 2px solid #3B82F6 !important;
+            outline: none;
+        }
+
+        .textbox-annotation.dark-mode {
+            background-color: rgba(31, 41, 55, 0.9) !important;
+            color: #FFFFFF !important;
+            border-color: #666 !important;
+        }
+
+        /* Smooth transitions */
+        * { transition: background-color 0.3s, border-color 0.3s; }
+        
+        /* Nasconde input file */
+        .file-input { display: none; }
+        
+        /* Toolbar responsive */
+        @media (max-width: 640px) {
+            .toolbar { flex-wrap: wrap; }
+        }
+    
+
+
+/* ================= Improved UI Layer (non-breaking) ================= */
+:root{
+  --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 6px 18px rgba(0,0,0,.10);
+  --glass: rgba(255,255,255,.66);
+  --glass-dark: rgba(17,24,39,.66);
+}
+
+/* Smoother typography */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { background-image: radial-gradient(40rem 40rem at 20% 0%, rgba(37,99,235,.08), transparent 60%),
+                    radial-gradient(32rem 32rem at 80% 20%, rgba(16,185,129,.06), transparent 60%); }
+
+/* Glass effect for common bars/panels without changing HTML */
+.toolbar,
+#searchControls,
+#uploadScreen > div,
+#pagesHeader,
+#rightSidebar,
+#leftSidebar,
+#footerBar {
+  backdrop-filter: saturate(140%) blur(8px);
+  -webkit-backdrop-filter: saturate(140%) blur(8px);
+  background-color: var(--glass);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius);
+}
+.dark .toolbar,
+.dark #searchControls,
+.dark #uploadScreen > div,
+.dark #pagesHeader,
+.dark #rightSidebar,
+.dark #leftSidebar,
+.dark #footerBar {
+  background-color: var(--glass-dark);
+}
+
+/* Nicer tool buttons */
+.tool-btn {
+  position: relative;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  outline: none;
+}
+.tool-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(59,130,246,.35);
+}
+.tool-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.tool-btn.active,
+.tool-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(59,130,246,.18), rgba(59,130,246,.06)) !important;
+  border: 1px solid rgba(59,130,246,.35);
+}
+
+/* Polished inline SVG icons */
+button svg, .tool-btn svg, #searchControls svg, #themeToggle svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .15s ease;
+}
+button:hover svg, .tool-btn:hover svg { transform: scale(1.05); }
+
+/* Inputs and selectors */
+input[type="text"], input[type="number"], input[type="color"], textarea, select {
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-sm);
+}
+input[type="color"] {
+  padding: 0; border: none; width: 2rem; height: 2rem; border-radius: 10px; overflow: hidden;
+}
+
+/* Thumbnails grid nicety */
+#thumbnailsContainer img, .thumbnail {
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sticky header for controls if present */
+#pagesHeader {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* Floating action area (keeps existing IDs/classes) */
+#floatingTools, .floating-tools {
+  position: sticky;
+  top: 88px;
+}
+
+/* Search highlight improvements */
+mark { 
+  background-color: rgba(250, 204, 21, .35) !important;
+  color: rgba(0,0,0,.75) !important;
+}
+mark.current-result {
+  background-color: rgba(251, 146, 60, .45) !important;
+  border: 1px solid rgba(251, 146, 60, .7);
+  border-radius: 4px;
+}
+
+/* Improved page shadow */
+.page-wrapper, canvas[data-page-number], .doc-page {
+  box-shadow: 0 10px 30px rgba(2,6,23,.08);
+  border-radius: 12px;
+}
+
+/* Nice selection for text notes */
+.note, .sticky-note, .text-note {
+  border-radius: 10px !important;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Animations */
+.fade-in { animation: fadeIn .24s ease-out both; }
+@keyframes fadeIn { from{opacity:0; transform: translateY(2px)} to{opacity:1; transform:none} }
+
+/* --- Modalità "accent" più evidente --- */
+body { background-image:
+  radial-gradient(42rem 42rem at 15% -5%, rgba(59,130,246,.10), transparent 60%),
+  radial-gradient(36rem 36rem at 100% 10%, rgba(16,185,129,.10), transparent 60%); }
+
+.toolbar, #pagesHeader, #leftSidebar, #rightSidebar, #uploadScreen > div {
+  border: 1px solid rgba(59,130,246,.20);
+}
+
+.tool-btn {
+  padding-inline: .9rem !important;
+  height: 2.6rem !important;
+  font-weight: 600;
+}
+
+.tool-btn.active, .tool-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, rgba(59,130,246,.22), rgba(59,130,246,.08)) !important;
+  border-color: rgba(59,130,246,.45);
+}
+
+#thumbnailsContainer img, .thumbnail { transform: translateZ(0); }
+#thumbnailsContainer img:hover, .thumbnail:hover { transform: translateY(-1px); }
+
+/* remix icon sizing */
+button i[class^="ri-"], button i[class*=" ri-"], .tool-btn i[class^="ri-"] {
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-block;
+  vertical-align: -2px;
+  transition: transform .15s ease;
+}
+button:hover i[class^="ri-"] { transform: scale(1.05); }

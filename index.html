@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Digital Lectern - Annotatore Documenti</title>
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>
+<meta content="#111827" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='14' rx='3'/%3E%3Cpath d='M7 8h10M7 12h6'/%3E%3C/svg%3E" rel="icon"/>
+<!-- CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="assets/style.css?v=2" rel="stylesheet"/>
+<script>tailwind.config = { darkMode: 'class' }</script>
+<!-- Librerie esterne -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js"></script>
+</head>
+<body class="bg-white text-black" style="font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol'">
+<!-- Schermata di caricamento -->
+<div class="fixed inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-900 z-50" id="loadingScreen" style="display: none;">
+<div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+<p class="ml-4 text-xl text-gray-800 dark:text-gray-200">Caricamento documento...</p>
+</div>
+<!-- Schermata di upload -->
+<div class="h-screen w-screen flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 p-4" id="uploadScreen">
+<div class="w-full max-w-2xl bg-white dark:bg-gray-800/50 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-8 text-center shadow-xl" id="dropZone">
+<!-- Icona upload cloud -->
+<svg class="w-16 h-16 text-gray-500 dark:text-gray-400 mx-auto" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><path d="m16 16-4-4-4 4"></path>
+</svg>
+<h1 class="text-3xl font-bold mt-4 text-gray-800 dark:text-white">Digital Lectern</h1>
+<p class="text-gray-500 dark:text-gray-400 mt-2">Trascina un file o scegli un'opzione qui sotto</p>
+<p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Supportati: PDF, DOCX, XLSX, TXT</p>
+<label class="mt-6 inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg cursor-pointer" for="fileInput">
+            Seleziona File
+        </label>
+<input accept=".application/pdf,.pdf,.PDF,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx,.DOCX,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,.XLSX,text/plain,.txt,.TXT" class="file-input" id="fileInput" type="file"/>
+<div class="flex items-center my-6 w-full">
+<hr class="flex-grow border-gray-300 dark:border-gray-600"/>
+<span class="px-4 text-gray-500">OPPURE</span>
+<hr class="flex-grow border-gray-300 dark:border-gray-600"/>
+</div>
+<textarea class="w-full h-32 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg p-3 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-500" id="pastedText" placeholder="Incolla testo qui..."></textarea>
+<button class="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg disabled:bg-gray-500 disabled:cursor-not-allowed" id="loadTextBtn" title="Carica Testo"><i aria-hidden="true" class="ri-upload-2-line"></i> 
+            Carica Testo
+        </button>
+</div>
+</div>
+<!-- Schermata principale -->
+<div class="h-screen flex flex-col" id="mainScreen" style="display: none;">
+<!-- Header -->
+<header class="bg-gray-50 dark:bg-gray-800 p-2 shadow-md border-b border-gray-200 dark:border-gray-700 flex items-center justify-between flex-wrap">
+<div class="flex items-center space-x-4">
+<button class="text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 p-2 rounded-md" id="newDocBtn" title="Nuovo documento"><i aria-hidden="true" class="ri-add-line"></i> ← Nuovo</button>
+<div class="w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
+<div class="flex items-center space-x-2 text-gray-800 dark:text-gray-100">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline>
+</svg>
+<span class="text-sm font-medium truncate max-w-xs" id="fileName">Documento</span>
+</div>
+</div>
+<div class="flex items-center space-x-2 mt-2 sm:mt-0">
+<div class="relative">
+<svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+</svg>
+<input class="bg-gray-200 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md pl-10 pr-4 py-1.5 text-sm text-gray-800 dark:text-white placeholder-gray-500" id="searchInput" placeholder="Cerca nel documento..." type="text"/>
+</div>
+<div class="flex items-center space-x-2" id="searchControls" style="display: none;">
+<span class="text-sm text-gray-500 dark:text-gray-400" id="searchCount">0/0</span>
+<button class="p-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600" id="prevResult" title="Risultato precedente"><i aria-hidden="true" class="ri-arrow-up-s-line"></i><span class="sr-only">Risultato precedente</span></button>
+<button class="p-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600" id="nextResult" title="Risultato successivo"><i aria-hidden="true" class="ri-arrow-down-s-line"></i><span class="sr-only">Risultato successivo</span></button>
+</div>
+<div class="w-px h-6 bg-gray-300 dark:bg-gray-600"></div>
+<button class="p-2 rounded-md text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" id="themeToggle"><i aria-hidden="true" class="ri-sun-line dark:hidden"></i><i aria-hidden="true" class="ri-moon-line hidden dark:inline"></i><span class="sr-only">Cambia tema</span></button>
+</div>
+</header>
+<!-- Area contenuto -->
+<main class="flex-grow overflow-auto bg-gray-100 dark:bg-gray-800" id="pagesContainer">
+<div class="p-4 flex flex-col items-center" id="pages"></div>
+</main>
+<!-- Toolbar -->
+<div class="toolbar fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm shadow-2xl rounded-xl p-2 flex items-center gap-2 border border-gray-300 dark:border-gray-700">
+<!-- Strumenti -->
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="SELECT" title="Seleziona"><i aria-hidden="true" class="ri-cursor-line"></i><span class="sr-only">Seleziona</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="PEN" title="Penna"><i aria-hidden="true" class="ri-pencil-line"></i><span class="sr-only">Penna</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="HIGHLIGHTER" title="Evidenziatore"><i aria-hidden="true" class="ri-mark-pen-line"></i><span class="sr-only">Evidenziatore</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="TEXT" title="Nota di testo"><i aria-hidden="true" class="ri-sticky-note-line"></i><span class="sr-only">Nota di testo</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="ARROW" title="Freccia"><i aria-hidden="true" class="ri-arrow-right-up-line"></i><span class="sr-only">Freccia</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="LINE" title="Linea"><i aria-hidden="true" class="ri-subtract-line"></i><span class="sr-only">Linea</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="TEXTBOX" title="Testo semplice"><i aria-hidden="true" class="ri-text"></i><span class="sr-only">Testo semplice</span></button>
+<button class="tool-btn p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" data-tool="ERASER" title="Gomma"><i aria-hidden="true" class="ri-eraser-line"></i><span class="sr-only">Gomma</span></button>
+<div class="flex items-center bg-gray-200 dark:bg-gray-800 rounded-lg p-1" id="eraserSizePicker" style="display: none;">
+<button class="eraser-size-btn px-3 py-1 rounded-md text-sm font-bold text-gray-700 dark:text-gray-300" data-eraser-size="10">S</button>
+<button class="eraser-size-btn px-3 py-1 rounded-md text-sm font-bold text-gray-700 dark:text-gray-300" data-eraser-size="20">M</button>
+<button class="eraser-size-btn px-3 py-1 rounded-md text-sm font-bold text-gray-700 dark:text-gray-300" data-eraser-size="30">L</button>
+</div>
+<div class="w-px h-8 bg-gray-300 dark:bg-gray-700"></div>
+<!-- Colori (visibili solo per disegno) -->
+<div class="flex items-center gap-2" id="colorPicker" style="display: none;">
+<button class="color-btn w-7 h-7 rounded-full border-2 border-transparent hover:scale-110" data-color="#EF4444" style="background-color: #EF4444;" title="Rosso"></button>
+<button class="color-btn w-7 h-7 rounded-full border-2 border-transparent hover:scale-110" data-color="#3B82F6" style="background-color: #3B82F6;" title="Blu"></button>
+<button class="color-btn w-7 h-7 rounded-full border-2 border-transparent hover:scale-110" data-color="#FBBF24" style="background-color: #FBBF24;" title="Giallo"></button>
+<button class="color-btn w-7 h-7 rounded-full border-2 border-transparent hover:scale-110" data-color="#10B981" style="background-color: #10B981;" title="Verde"></button>
+<button class="color-btn w-7 h-7 rounded-full border-2 border-transparent hover:scale-110" data-color="#000000" style="background-color: #000000;" title="Nero"></button>
+<button class="color-btn w-7 h-7 rounded-full border-2 border-transparent hover:scale-110" data-color="#FFFFFF" style="background-color: #FFFFFF; box-shadow: inset 0 0 0 1px #999;" title="Bianco"></button>
+<div class="relative w-7 h-7 rounded-full overflow-hidden border-2 border-gray-400 dark:border-gray-500 hover:border-blue-500" title="Colore personalizzato">
+<input class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" id="customColor" type="color"/>
+</div>
+</div>
+<!-- Dimensione tratto -->
+<div class="flex items-center bg-gray-200 dark:bg-gray-800 rounded-lg p-1" id="strokePicker" style="display: none;">
+<button class="stroke-btn px-3 py-1 rounded-md text-sm font-bold text-gray-700 dark:text-gray-300" data-stroke="3">S</button>
+<button class="stroke-btn px-3 py-1 rounded-md text-sm font-bold text-gray-700 dark:text-gray-300" data-stroke="6">M</button>
+<button class="stroke-btn px-3 py-1 rounded-md text-sm font-bold text-gray-700 dark:text-gray-300" data-stroke="12">L</button>
+</div>
+<div class="w-px h-8 bg-gray-300 dark:bg-gray-700" id="separator2" style="display: none;"></div>
+<!-- Esporta -->
+<button class="p-3 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700" id="exportBtn" title="Esporta come PDF"><i aria-hidden="true" class="ri-file-download-line"></i><span class="sr-only">Esporta come PDF</span></button>
+</div>
+</div>
+<script defer="" src="assets/app.js"></script>
+</body>
+</html>
